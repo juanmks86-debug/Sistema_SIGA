@@ -18,6 +18,10 @@ const SEED={
   {id:3,codigo:'POO',nombre:'Programación Orientada a Objetos',anio:2,docente_id:2},
   {id:4,codigo:'SO1',nombre:'Sistemas Operativos',anio:1,docente_id:3},
   {id:5,codigo:'ING',nombre:'Inglés Técnico',anio:1,docente_id:3}],
+ tramites:[
+  {id:1,alumno_id:4,tramite:'Solicitar Constancias y Certificados',tipo:'Alumno Regular',fecha:'2026-11-20',estado:'Aprobado',observaciones:'Para presentar en becas.'},
+  {id:2,alumno_id:4,tramite:'Solicitar Constancias y Certificados',tipo:'Materias Aprobadas',fecha:'2026-11-25',estado:'Pendiente',observaciones:''},
+  {id:3,alumno_id:5,tramite:'Solicitar Constancias y Certificados',tipo:'Examen',fecha:'2026-11-18',estado:'Rechazado',observaciones:'Verificar datos del examen.'}],
  inscripciones:[
   {id:1,alumno_id:4,materia_id:1,periodo:'2026-1C',estado:'aprobada'},
   {id:2,alumno_id:4,materia_id:2,periodo:PER,estado:'cursando'},
@@ -27,5 +31,5 @@ const SEED={
   {id:1,inscripcion_id:1,tipo:'parcial',nota:8},{id:2,inscripcion_id:1,tipo:'final',nota:9},
   {id:3,inscripcion_id:2,tipo:'parcial',nota:7},{id:4,inscripcion_id:4,tipo:'parcial',nota:6},
   {id:5,inscripcion_id:3,tipo:'parcial',nota:5}]};
-export function load(){try{const s=localStorage.getItem('siga-db');if(s)return JSON.parse(s)}catch{}return structuredClone(SEED)}
+export function load(){try{const s=localStorage.getItem('siga-db');if(s){const d=JSON.parse(s);if(!Array.isArray(d.tramites))d.tramites=structuredClone(SEED.tramites);return d}}catch{}return structuredClone(SEED)}
 export function save(d){try{localStorage.setItem('siga-db',JSON.stringify(d))}catch{}}
