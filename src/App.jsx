@@ -33,10 +33,9 @@ const PROPUESTAS=[
 ];
 
 function Header({user,salir,home}){
- const [propuesta,setPropuesta]=useState(user?.carrera||PROPUESTAS[0]);
  return <header className="top"><div className="logo" onClick={home}><span className="mark">S</span><div><b>SIGA</b><small>Módulo de gestión académica</small></div></div>
  {user&&<div className="who"><span>{full(user).toUpperCase()}</span>
- {user.rol==='alumno'&&<label>Carrera: <select value={user.carrera||propuesta} onChange={e=>setPropuesta(e.target.value)}>{PROPUESTAS.map(x=><option key={x} value={x}>{x}</option>)}</select></label>}
+ {user.rol==='alumno'&&<span className="carrera-usuario">Carrera: {user.carrera||'Sin carrera asignada'}</span>}
  <button className="b g" onClick={salir}>Salir</button></div>}</header>;
 }
 
