@@ -22,10 +22,21 @@ export default function App(){
  return <>{user?<Shell key={user.id} {...p} salir={()=>setMe(null)}/>:<Access {...p} entrar={setMe}/>}{msg&&<div className="toast" role="status">{msg}</div>}</>;
 }
 
+const PROPUESTAS=[
+ 'Tecnicatura en Ciencias de Datos e IA',
+ 'Profesorado en Informática',
+ 'Profesorado en Matemática',
+ 'Profesorado en Ciencias de la Administración',
+ 'Profesorado en Inglés',
+ 'Tecnicatura Superior en Cocina Regional',
+ 'Tecnicatura en Tecnología de los Alimentos'
+];
+
 function Header({user,salir,home}){
+ const [propuesta,setPropuesta]=useState(PROPUESTAS[0]);
  return <header className="top"><div className="logo" onClick={home}><span className="mark">S</span><div><b>SIGA</b><small>Módulo de gestión académica</small></div></div>
  {user&&<div className="who"><span>{full(user).toUpperCase()}</span>
- {user.rol==='alumno'&&<label>Propuesta: <select><option>Analista programador universitario</option></select></label>}
+ {user.rol==='alumno'&&<label>Carrera: <select value={propuesta} onChange={e=>setPropuesta(e.target.value)}>{PROPUESTAS.map(x=><option key={x} value={x}>{x}</option>)}</select></label>}
  <button className="b g" onClick={salir}>Salir</button></div>}</header>;
 }
 
