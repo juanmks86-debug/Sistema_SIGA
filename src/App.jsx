@@ -63,13 +63,34 @@ function Access({db,upd,entrar}){
 function Shell(p){
  const {user}=p,tabs=TABS[user.rol];
  const [tab,setTab]=useState(user.rol==='alumno'?'Inicio':tabs[0]);
- const V={Inicio:Home,'Inscripción a Materias':Inscripcion,Reportes:Reportes,'Mis datos personales':Datos,'Mis materias':Docente,Materias:AdminMaterias,Usuarios:AdminUsuarios}[tab]||Pronto;
+ const V={Inicio:Home,'Inscripción a Materias':Inscripcion,'Trámites':Tramites,Reportes:Reportes,'Mis datos personales':Datos,'Mis materias':Docente,Materias:AdminMaterias,Usuarios:AdminUsuarios}[tab]||Pronto;
  return <><Header user={user} salir={p.salir} home={()=>user.rol==='alumno'&&setTab('Inicio')}/>
  <nav className="bar">{tabs.map(t=><button key={t} className={t===tab?'on':''} onClick={()=>setTab(t)}>{t}</button>)}<span className="perfil">Perfil: {user.rol[0].toUpperCase()+user.rol.slice(1)}</span></nav>
  <main><V {...p} tab={tab}/></main></>;
 }
 
 const Pronto=({tab})=><><h1>{tab}</h1><div className="warn c">Esta sección todavía no está disponible.</div></>;
+
+const TRAMITES=[
+ {nombre:'Orientación',url:'https://alumnos.unju.edu.ar/unju/orientacion',descripcion:'Accedé a orientación y acompañamiento.'},
+ {nombre:'Solicitar Constancias y Certificados',url:'https://alumnos.unju.edu.ar/unju/solicitudes',descripcion:'Gestioná solicitudes de constancias y certificados.'},
+ {nombre:'Preinscripción a Propuestas',url:'https://alumnos.unju.edu.ar/unju/preinscripcion',descripcion:'Consultá las opciones de preinscripción.'},
+ {nombre:'Solicitar Certificación',url:'https://alumnos.unju.edu.ar/unju/solicitar_certificacion',descripcion:'Iniciá una solicitud de certificación.'},
+ {nombre:'Reasignar Optativa',url:'https://alumnos.unju.edu.ar/unju/reasignar_optativa',descripcion:'Solicitá la reasignación de una materia optativa.'},
+ {nombre:'Portal de pagos',url:'https://alumnos.unju.edu.ar/unju/portal_pagos',descripcion:'Ingresá al portal de pagos.'},
+ {nombre:'Convocatorias',url:'https://alumnos.unju.edu.ar/unju/convocatorias_becas',descripcion:'Consultá convocatorias y becas disponibles.'},
+ {nombre:'Descargar Analítico y Diploma Digital',url:'https://alumnos.unju.edu.ar/unju/diploma_digital',descripcion:'Accedé a la descarga de documentación académica.'}
+];
+
+function Tramites(){
+ return <><h1>Trámites</h1><p className="mut">Accesos a servicios y gestiones académicas.</p>
+  <div className="box"><div className="tramites-grid">{TRAMITES.map((item,i)=><a className="tramite-link" key={item.url} href={item.url} target="_blank" rel="noopener noreferrer">
+   <span className="tramite-num">{String(i+1).padStart(2,'0')}</span>
+   <span className="tramite-info"><b>{item.nombre}</b><small>{item.descripcion}</small></span>
+   <span className="tramite-arrow" aria-hidden="true">↗</span>
+  </a>)}</div></div>
+ </>;
+}
 const DIAS=['lu','ma','mi','ju','vi','sá'];
 const Grid=()=><table className="grid"><thead><tr><th/>{DIAS.map(d=><th key={d}>{d}</th>)}</tr></thead><tbody>{['0 - 8 hs','8 - 16 hs','16 - 24 hs'].map(h=><tr key={h}><th>{h}</th>{DIAS.map(d=><td key={d}/>)}</tr>)}</tbody></table>;
 
