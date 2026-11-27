@@ -112,25 +112,36 @@ function descargarPDF(r,user){
  const cmds=[];
  const txt=(x,y,size,value,bold=false,color='0.12 0.19 0.28')=>{cmds.push(color+' rg BT /'+(bold?'F2':'F1')+' '+size+' Tf 1 0 0 1 '+x+' '+y+' Tm ('+clean(value)+') Tj ET')};
  const line=(x1,y1,x2,y2,color='0.78 0.83 0.89',w=1)=>{cmds.push(color+' RG '+w+' w '+x1+' '+y1+' m '+x2+' '+y2+' l S')};
- const rect=(x,y,w,h,stroke='0.78 0.83 0.89',fill=null,lw=1)=>{if(fill)cmds.push(fill+' rg '+x+' '+y+' '+w+' '+h+' re f');if(stroke)cmds.push(stroke+' RG '+lw+' w '+x+' '+y+' '+w+' '+h+' re S')};
- rect(28,28,539,786,'0.78 0.83 0.89',null,1);rect(28,790,539,24,null,'0.02 0.32 0.58');
- cmds.push('0.02 0.32 0.58 RG 2 w 74 748 34 34 re S');line(79,755,88,775,'0.02 0.32 0.58',2);line(88,775,101,755,'0.02 0.32 0.58',2);line(79,755,101,755,'0.02 0.32 0.58',2);
- txt(116,779,14,'IES-6',true,'0.02 0.32 0.58');txt(116,762,8,'INSTITUTO DE EDUCACION SUPERIOR',true);txt(116,749,8,'INSTITUTO DE EDUCACION SUPERIOR N 6');
- txt(392,777,8,'DOCUMENTO ACADEMICO',true,'0.35 0.42 0.50');txt(392,763,8,'SEDE PERICO - JUJUY');line(48,730,547,730,'0.02 0.32 0.58',1.5);
- txt(95,688,19,'CERTIFICADO DE ALUMNO REGULAR',true,'0.02 0.32 0.58');txt(185,667,9,'CONSTANCIA ACADEMICA');line(48,650,547,650,'0.78 0.83 0.89',0.8);
- txt(64,614,11,'EL INSTITUTO DE EDUCACION SUPERIOR N 6 CERTIFICA:',true);txt(64,584,11,'Que el/la estudiante:');txt(64,553,16,full(user).toUpperCase(),true,'0.02 0.32 0.58');line(64,543,531,543,'0.02 0.32 0.58',1);
- txt(64,514,8,'DOCUMENTO NACIONAL DE IDENTIDAD',true,'0.38 0.44 0.52');txt(64,494,11,user.dni||'No informado',true);txt(310,514,8,'LEGAJO',true,'0.38 0.44 0.52');txt(310,494,11,user.legajo||'No informado',true);
- txt(64,462,8,'CARRERA',true,'0.38 0.44 0.52');txt(64,442,11,user.carrera||PROPUESTAS[0],true);txt(64,410,8,'SITUACION ACADEMICA',true,'0.38 0.44 0.52');txt(64,390,11,String(user.situacion||'regular').toUpperCase(),true);txt(310,410,8,'ANO DE INGRESO',true,'0.38 0.44 0.52');txt(310,390,11,user.anioIngreso||'No informado',true);
- txt(64,345,10,'Se deja constancia de que registra la condicion academica indicada');txt(64,328,10,'en el presente documento, segun los datos de esta demostracion.');txt(64,294,10,'Se expide a solicitud del/de la interesado/a para ser presentado ante:');txt(64,273,11,r.presentarA||'Quien corresponda',true);
- txt(64,240,9,'Lugar y fecha de emision: Ciudad Perico, Jujuy, '+formatoFecha(r.fechaSolicitud||r.fecha)+'.');txt(64,222,9,'Validez de referencia hasta: '+formatoFecha(r.vencimiento)+'.');if(r.observaciones)txt(64,202,8,'Observaciones: '+r.observaciones);
- line(48,174,547,174,'0.78 0.83 0.89',0.8);txt(64,151,8,'CODIGO DE VALIDACION',true,'0.38 0.44 0.52');txt(64,132,12,'SIGA-'+String(r.id).padStart(6,'0'),true,'0.02 0.32 0.58');txt(64,111,7,'Documento de demostracion. Sin validez administrativa ni academica oficial.');
- const seed=String(r.id)+'-'+String(user.id)+'-SIGA',size=21,cell=4.2,ox=444,oy=82;
- const finder=(x,y,fx,fy)=>x>=fx&&x<fx+7&&y>=fy&&y<fy+7&&(x===fx||x===fx+6||y===fy||y===fy+6||(x>=fx+2&&x<=fx+4&&y>=fy+2&&y<=fy+4));
+ const rect=(x,y,w,h,color='0.02 0.32 0.58',lw=1)=>cmds.push(color+' RG '+lw+' w '+x+' '+y+' '+w+' '+h+' re S');
+ const para=(value,x,y,maxChars=76,size=10,leading=16,bold=false)=>{const words=String(value??'').split(/\s+/);let row='';for(const word of words){const test=row?row+' '+word:word;if(test.length>maxChars&&row){txt(x,y,size,row,bold);y-=leading;row=word}else row=test}if(row)txt(x,y,size,row,bold);return y-leading};
+ // Hoja A4: el certificado ocupa aprox. el 82% del ancho y el 70% de la altura.
+ rect(55,125,485,590,'0.02 0.32 0.58',1.1);rect(59,129,477,582,'0.02 0.32 0.58',0.45);
+ // Identidad institucional y título.
+ cmds.push('0.02 0.32 0.58 RG 2 w 83 661 30 30 re S');
+ line(88,667,98,684,'0.02 0.32 0.58',2);line(98,684,108,667,'0.02 0.32 0.58',2);line(88,667,108,667,'0.02 0.32 0.58',2);
+ txt(121,686,15,'IES-6',true,'0.02 0.32 0.58');txt(121,672,6.5,'INSTITUTO DE EDUCACION SUPERIOR',true);
+ line(245,655,245,700,'0.02 0.32 0.58',1);
+ txt(265,684,15,'Certificado de Alumno Regular',true,'0.08 0.12 0.19');line(265,679,515,679,'0.02 0.32 0.58',1.1);
+ // Contenido personalizado con los datos de la cuenta autenticada.
+ let y=625;
+ y=para('El Instituto de Educacion Superior N 6 CERTIFICA que:',78,y,74,11,17);
+ y=para(full(user).toUpperCase()+' con DNI '+(user.dni||'No informado')+', Legajo Nro: '+(user.legajo||'No informado')+', es alumno/a REGULAR en la carrera de '+(user.carrera||'No informada')+'. Ano de ingreso: '+(user.anioIngreso||'No informado')+'.',78,y-4,75,11,18,true);
+ y-=14;txt(90,y,10,'- No registra sanciones disciplinarias.',false);y-=42;
+ y=para('A su pedido y para ser presentado ante '+(r.presentarA||'Quien corresponda')+', se expide el presente en el Instituto de Educacion Superior N 6, Ciudad Perico, Jujuy, a los '+formatoFecha(r.fechaSolicitud||r.fecha)+'.',78,y,76,10.5,17);
+ y-=12;y=para('Observaciones: '+(r.observaciones||'Sin observaciones')+'.',78,y,76,10,16,true);
+ y-=3;y=para('MODELO DE DEMOSTRACION - SIN VALIDEZ OFICIAL.',78,y,76,8,12,true,'0.55 0.16 0.12');
+ line(78,300,517,300,'0.02 0.32 0.58',0.8);
+ y=para('La condicion de alumno regular se informa a modo ilustrativo y no reemplaza una certificacion emitida por la institucion.',78,283,78,8,12);
+ // QR meramente ilustrativo, sin validación real.
+ const seed=String(r.id)+'-'+String(user.id)+'-SIGA',size=21,cell=3.1,ox=82,oy=165;
  cmds.push('0.08 0.13 0.20 rg');
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){const v=(x*17+y*31+seed.charCodeAt((x+y)%seed.length)*7+x*y*3)%11;const on=finder(x,y,0,0)||finder(x,y,size-7,0)||finder(x,y,0,size-7)||v<5;if(on)cmds.push((ox+x*cell).toFixed(2)+' '+(oy+(size-1-y)*cell).toFixed(2)+' '+cell+' '+cell+' re f')}
- txt(437,65,7,'VALIDACION DEMO',true,'0.38 0.44 0.52');
- // Escala el certificado completo al 78% y lo centra en la hoja A4.
- cmds.unshift('q 0.78 0 0 0.78 65 92 cm');cmds.push('Q');
+ const finder=(x,y,fx,fy)=>x>=fx&&x<fx+7&&y>=fy&&y<fy+7&&(x===fx||x===fx+6||y===fy||y===fy+6||(x>=fx+2&&x<=fx+4&&y>=fy+2&&y<=fy+4));
+ for(let yy=0;yy<size;yy++)for(let xx=0;xx<size;xx++){const v=(xx*17+yy*31+seed.charCodeAt((xx+yy)%seed.length)*7+xx*yy*3)%11;const on=finder(xx,yy,0,0)||finder(xx,yy,size-7,0)||finder(xx,yy,0,size-7)||v<5;if(on)cmds.push((ox+xx*cell).toFixed(2)+' '+(oy+(size-1-yy)*cell).toFixed(2)+' '+cell+' '+cell+' re f')}
+ line(160,162,160,235,'0.02 0.32 0.58',0.8);
+ txt(177,224,9,'CODIGO DE REFERENCIA',true,'0.38 0.44 0.52');txt(177,204,11,'SIGA-'+String(r.id).padStart(6,'0'),true,'0.02 0.32 0.58');
+ txt(177,185,7.5,'QR ilustrativo: no valida documentos.',false);
+ txt(177,171,7.5,'Datos cargados desde la cuenta iniciada.',false);
+ txt(78,143,7,'SIGA · SISTEMA DE DEMOSTRACION ACADEMICA',true,'0.38 0.44 0.52');
  const content=cmds.join(nl)+nl,stream=enc.encode(content);
  const objects=[enc.encode('<< /Type /Catalog /Pages 2 0 R >>'),enc.encode('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),enc.encode('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /ProcSet [/PDF /Text] /Font << /F1 4 0 R /F2 6 0 R >> >> /Contents 5 0 R >>'),enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),joinBytes([enc.encode('<< /Length '+stream.length+' >>'+crlf+'stream'+crlf),stream,enc.encode(crlf+'endstream')]),enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>')];
  const header=enc.encode('%PDF-1.4'+crlf+'%SIGA'+crlf),chunks=[header],offsets=[0];let position=header.length;
