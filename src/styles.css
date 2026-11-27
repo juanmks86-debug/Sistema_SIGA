@@ -38,3 +38,32 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .tramite-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:22px;margin-top:20px;align-items:start}.tramite-sidebar,.tramite-panel{background:#fff;border:1px solid var(--line);border-radius:8px}.tramite-sidebar{padding:12px}.tramite-sidebar h3{font-size:14px;color:#536477;margin:4px 8px 10px}.tramite-sidebar div{border-radius:5px;padding:10px 9px;color:#455468;font-size:13px}.tramite-sidebar div.active{background:#eaf2ff;color:#0759c7;font-weight:600}.tramite-panel{padding:22px;min-width:0}.tramite-heading{padding-bottom:16px;border-bottom:1px solid #e7ebf0}.tramite-kicker{font-size:10px;font-weight:700;letter-spacing:1.2px;color:#1765c1}.tramite-heading h2{font-size:22px;color:#24364b;margin:5px 0}.tramite-heading p{margin:0;color:#718096}
 .solicitud-form{max-width:720px;background:#f8fafc;border:1px solid #e5eaf0;border-radius:7px;padding:18px;margin:20px 0 26px}.solicitud-form h3,.historial-head h3{margin:0 0 12px;color:#2c3e50;font-size:17px}.solicitud-form label{display:block;font-weight:600;margin:12px 0;color:#34465a}.solicitud-form select,.solicitud-form textarea{display:block;width:100%;margin-top:6px;font:inherit;border:1px solid #ccd5df;border-radius:5px;padding:10px;background:#fff;color:#26384b}.solicitud-form textarea{resize:vertical;min-height:82px}.solicitud-form .b{padding:9px 22px;font-weight:600}.historial-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.historial-head h3{margin:0}.historial-head p{margin:3px 0 0}.history-count{font-size:12px;color:#64748b;background:#f1f5f9;padding:5px 9px;border-radius:20px;white-space:nowrap}.historial-table{margin-top:12px;padding:0}.historial-table th{background:#f7f9fc;color:#526174;font-size:12px}.historial-table td{vertical-align:middle;font-size:13px}.table-sub{display:block;color:#8290a0;font-size:11px;margin-top:3px}.estado{display:inline-block;padding:4px 9px;border-radius:30px;font-size:11px;font-weight:700;white-space:nowrap}.estado-pendiente{background:#fff5dc;color:#936300}.estado-aprobado{background:#e5f6ec;color:#187344}.estado-rechazado{background:#fdeaea;color:#b3261e}.download-btn{font-size:12px!important;padding:6px 10px!important;white-space:nowrap}.empty-history{padding:12px}.tramite-external{padding:38px 20px;text-align:center}.external-icon{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#eaf2ff;color:#0759c7;font-size:26px}.tramite-external h3{color:#26384b}.tramite-external p{color:#718096}.external-button{display:inline-block;text-decoration:none;margin:10px 0}.external-note{font-size:12px}
 @media(max-width:800px){.bar{display:block;padding:0 14px}.nav-toggle{display:block;width:100%;text-align:left;background:#fff;border:0;padding:12px 4px;color:#34465a;font:inherit;cursor:pointer}.nav-links{display:none;flex-direction:column;align-items:stretch;padding-bottom:8px}.bar.mobile-open .nav-links{display:flex}.nav-links>button,.nav-trigger{width:100%;text-align:left;justify-content:space-between}.nav-dropdown{display:block}.nav-menu{position:static;width:100%;max-width:none;min-width:0;margin:2px 0 8px;box-shadow:none;border-radius:3px;background:#f8fafc}.nav-menu button{white-space:normal;font-size:13px;padding:6px 12px}.perfil{display:block;margin:0;padding:8px 4px;border-top:1px solid var(--line)}.tramite-layout{grid-template-columns:1fr}.tramite-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.tramite-sidebar h3{grid-column:1/-1}.tramite-panel{padding:15px}.tramite-heading h2{font-size:19px}.historial-table{overflow-x:auto}.historial-table table{min-width:620px}}@media(max-width:480px){.tramite-sidebar{grid-template-columns:1fr}.solicitud-form{padding:13px}.historial-head{align-items:flex-start}}
+
+/* Listado de solicitudes: presentación institucional compacta */
+.solicitudes-view{margin-top:24px}
+.solicitudes-titlebar{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #dfe5eb;padding-bottom:9px}
+.solicitudes-titlebar h1{font-size:23px;color:#0072ce;margin:0;border:0;padding:0}
+.nueva-solicitud{background:#168acb!important;padding:7px 14px!important;font-size:13px!important;border-radius:3px!important;white-space:nowrap}
+.historicas-toggle{display:inline-flex;align-items:center;gap:7px;margin:12px 0 14px;color:#394b5d;font-size:13px;cursor:pointer}
+.historicas-toggle input{width:14px;height:14px;margin:0;accent-color:#0072ce}
+.solicitudes-table-wrap{width:100%;overflow-x:auto;border-top:1px solid #e1e6eb;border-bottom:1px solid #e1e6eb}
+.solicitudes-table{width:100%;min-width:900px;border-collapse:collapse;font-size:13px}
+.solicitudes-table th{background:#f8fafc;color:#34465a;font-weight:700;padding:10px 9px;border-bottom:1px solid #dce3e9;white-space:nowrap}
+.solicitudes-table td{padding:10px 9px;border-top:1px solid #e8edf1;color:#3e4b59;vertical-align:middle}
+.solicitudes-table tbody tr:hover{background:#f8fbfe}
+.solicitud-estado{display:inline-block;font-size:12px;white-space:nowrap}
+.solicitud-estado.online{color:#167044;font-weight:600}
+.solicitud-estado.proceso{color:#9a6800}
+.solicitud-estado.rechazada{color:#b3261e}
+.solicitud-action{text-align:center;width:42px}
+.icon-download{width:27px;height:27px;border:1px solid #cbd8e5;border-radius:3px;background:#fff;color:#0072ce;font-size:17px;line-height:1;cursor:pointer}
+.icon-download:hover{background:#0072ce;color:#fff;border-color:#0072ce}
+.solicitudes-empty{text-align:center!important;color:#778596!important;padding:24px!important}
+.solicitudes-footnote{font-size:12px;color:#84909c;margin-top:8px}
+.solicitud-form-compact{max-width:none;margin:4px 0 16px;padding:14px;border-radius:4px;background:#fbfcfd}
+.solicitud-form-compact h3{font-size:15px;margin:0 0 10px}
+.solicitud-fields{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(180px,1fr) 90px;gap:12px}
+.solicitud-form-compact label{font-size:13px;margin:8px 0;color:#34465a}
+.solicitud-form-compact select,.solicitud-form-compact input,.solicitud-form-compact textarea{font-size:13px;padding:7px 9px}
+.solicitud-form-compact textarea{min-height:54px}
+@media(max-width:650px){.solicitudes-titlebar h1{font-size:20px}.solicitud-fields{grid-template-columns:1fr}.solicitudes-table{min-width:900px}}
