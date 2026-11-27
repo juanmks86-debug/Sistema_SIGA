@@ -44,13 +44,15 @@ function Access({db,upd,entrar}){
  const [f,setF]=useState({email:'',pass:'',pass2:'',nombre:'',apellido:'',dni:'',carrera:PROPUESTAS[0],anioIngreso:'2026'});
  const [err,setErr]=useState('');
  const set=k=>e=>setF({...f,[k]:e.target.value});
- const em=f.email.trim().toLowerCase();
+ const usuarioEmail=f.email.trim().toLowerCase();
+ const em=reg?usuarioEmail+'@siga.edu':usuarioEmail;
  const ingresar=e=>{e.preventDefault();const u=db.usuarios.find(x=>x.email===em&&x.pass===f.pass);u?entrar(u.id):setErr('Usuario o contraseña incorrectos.')};
  const registrar=e=>{e.preventDefault();
-  if(!f.nombre.trim()||!f.apellido.trim()||!em||!f.dni.trim())return setErr('Completá nombre, apellido, DNI y email.');
+  if(!f.nombre.trim()||!f.apellido.trim()||!usuarioEmail||!f.dni.trim())return setErr('Completá nombre, apellido, DNI y usuario.');
+  if(!/^[a-z0-9._-]+$/.test(usuarioEmail))return setErr('El usuario solo puede contener letras, números, puntos, guiones y guion bajo.');
   if(f.pass.length<6)return setErr('La contraseña debe tener al menos 6 caracteres.');
   if(f.pass!==f.pass2)return setErr('Las contraseñas no coinciden.');
-  if(db.usuarios.some(u=>u.email===em))return setErr('Ese email ya está registrado.');
+  if(db.usuarios.some(u=>u.email===em))return setErr('Ese usuario ya está registrado.');
   const id=nextId(db.usuarios);
   upd(d=>d.usuarios.push({id,email:em,pass:f.pass,rol:'alumno',nombre:f.nombre.trim(),apellido:f.apellido.trim(),dni:f.dni.trim(),carrera:f.carrera,anioIngreso:Number(f.anioIngreso)||new Date().getFullYear(),situacion:'regular',legajo:`A-${new Date().getFullYear()}-${String(id).padStart(3,'0')}`}));
   entrar(id)};
@@ -59,7 +61,7 @@ function Access({db,upd,entrar}){
  <div className="lg"><form onSubmit={reg?registrar:ingresar}>
   <h2>{reg?'Registrate':'Ingresá tus datos'}</h2>
   {reg&&<><label>Nombre<input value={f.nombre} onChange={set('nombre')} required/></label><label>Apellido<input value={f.apellido} onChange={set('apellido')} required/></label><label>DNI<input inputMode="numeric" value={f.dni} onChange={set('dni')} required/></label><label>Carrera<select value={f.carrera} onChange={set('carrera')}>{PROPUESTAS.map(x=><option key={x}>{x}</option>)}</select></label><label>Año de ingreso<input type="number" min="2000" max="2100" value={f.anioIngreso} onChange={set('anioIngreso')}/></label></>}
-  <label>{reg?'Email':'Usuario (email)'}<input type="email" value={f.email} onChange={set('email')} autoComplete="username"/></label>
+  {reg?<label>Usuario<div className="email-field"><input type="text" value={f.email} onChange={set('email')} placeholder="tu.nombre" autoComplete="username" required/><span>@siga.edu</span></div></label>:<label>Usuario (email)<input type="email" value={f.email} onChange={set('email')} placeholder="usuario@siga.edu" autoComplete="username" required/></label>}
   <label>Contraseña<input type="password" value={f.pass} onChange={set('pass')} autoComplete={reg?'new-password':'current-password'}/></label>
   {reg&&<label>Repetir contraseña<input type="password" value={f.pass2} onChange={set('pass2')} autoComplete="new-password"/></label>}
   <div className="err">{err}</div>
