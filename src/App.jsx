@@ -33,10 +33,10 @@ const PROPUESTAS=[
 ];
 
 function Header({user,salir,home}){
- const [propuesta,setPropuesta]=useState(PROPUESTAS[0]);
+ const [propuesta,setPropuesta]=useState(user?.carrera||PROPUESTAS[0]);
  return <header className="top"><div className="logo" onClick={home}><span className="mark">S</span><div><b>SIGA</b><small>Módulo de gestión académica</small></div></div>
  {user&&<div className="who"><span>{full(user).toUpperCase()}</span>
- {user.rol==='alumno'&&<label>Carrera: <select value={propuesta} onChange={e=>setPropuesta(e.target.value)}>{PROPUESTAS.map(x=><option key={x} value={x}>{x}</option>)}</select></label>}
+ {user.rol==='alumno'&&<label>Carrera: <select value={user.carrera||propuesta} onChange={e=>setPropuesta(e.target.value)}>{PROPUESTAS.map(x=><option key={x} value={x}>{x}</option>)}</select></label>}
  <button className="b g" onClick={salir}>Salir</button></div>}</header>;
 }
 
@@ -200,7 +200,7 @@ function Reportes({db,user}){
 
 function Datos({upd,toast,user}){
  const [n,setN]=useState(user.nombre),[a,setA]=useState(user.apellido),[dni,setDni]=useState(user.dni||''),[carrera,setCarrera]=useState(user.carrera||PROPUESTAS[0]),[ingreso,setIngreso]=useState(user.anioIngreso||''),[situacion,setSituacion]=useState(user.situacion||'regular');
- const guardar=()=>{if(!n.trim()||!a.trim()||!dni.trim())return toast('Completá nombre, apellido y DNI');upd(d=>{const u=usr(d,user.id);u.nombre=n.trim();u.apellido=a.trim();u.dni=dni.trim();u.carrera=carrera;u.anioIngreso:Number(ingreso)||null;u.situacion=situacion});toast('Datos académicos actualizados en este dispositivo')};
+ const guardar=()=>{if(!n.trim()||!a.trim()||!dni.trim())return toast('Completá nombre, apellido y DNI');upd(d=>{const u=usr(d,user.id);u.nombre=n.trim();u.apellido=a.trim();u.dni=dni.trim();u.carrera=carrera;u.anioIngreso=Number(ingreso)||null;u.situacion=situacion});toast('Datos académicos actualizados en este dispositivo')};
  return <><h1>Mis datos personales</h1><div className="box form"><label>Nombre<input value={n} onChange={e=>setN(e.target.value)}/></label><label>Apellido<input value={a} onChange={e=>setA(e.target.value)}/></label><label>DNI<input value={dni} onChange={e=>setDni(e.target.value)}/></label><label>Legajo<input value={user.legajo||''} readOnly/></label><label>Carrera<select value={carrera} onChange={e=>setCarrera(e.target.value)}>{PROPUESTAS.map(x=><option key={x}>{x}</option>)}</select></label><label>Año de ingreso<input type="number" min="2000" max="2100" value={ingreso} onChange={e=>setIngreso(e.target.value)}/></label><label>Situación académica<select value={situacion} onChange={e=>setSituacion(e.target.value)}><option value="regular">Regular</option><option value="condicional">Condicional</option><option value="libre">Libre</option></select></label><p>Email: {user.email}</p><button className="b" onClick={guardar}>Guardar cambios</button></div></>;
 }
 
