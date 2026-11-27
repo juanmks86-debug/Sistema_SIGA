@@ -126,12 +126,11 @@ function Tramites({db,upd,toast,user,selected}){
  })).sort((a,b)=>(b.fechaSolicitud||'').localeCompare(a.fechaSolicitud||''));
  const limite=new Date();limite.setDate(limite.getDate()-90);
  const filas=historicas?historial:historial.filter(r=>{const d=new Date((r.fechaSolicitud||'')+'T00:00:00');return !Number.isNaN(d.getTime())&&d>=limite});
- const solicitar=e=>{e.preventDefault();const fecha=new Date().toISOString().slice(0,10);const r={id:nextId(db.tramites||[]),alumno_id:user.id,tramite:'Solicitar Constancias y Certificados',tipo:tipo.includes('Actividades')?'Materias Aprobadas':'Alumno Regular',constancia:tipo,fecha,fechaSolicitud:fecha,presentarA,solicitadoEn:'Autogestión',copias:Number(copias),estado:'Pendiente',estadoVista:'En proceso',vencimiento:fechaMasDias(fecha,90),observaciones:observaciones.trim()};upd(d=>{d.tramites=d.tramites||[];d.tramites.push(r)});setObservaciones('');setMostrarFormulario(false);toast('Solicitud registrada correctamente')};
+ const solicitar=e=>{e.preventDefault();const fecha=new Date().toISOString().slice(0,10);const r={id:nextId(db.tramites||[]),alumno_id:user.id,tramite:'Solicitar Constancias y Certificados',tipo:tipo.includes('Actividades')?'Materias Aprobadas':'Alumno Regular',constancia:tipo,fecha,fechaSolicitud:fecha,presentarA,solicitadoEn:'Autogestión',copias:Number(copias),estado:'Pendiente',estadoVista:'En proceso',vencimiento:fechaMasDias(fecha,90),observaciones:observaciones.trim()};upd(d=>{d.tramites=d.tramites||[];d.tramites.push(r)});setObservaciones('');setMostrarFormulario(false);setHistoricas(true);toast('Solicitud registrada correctamente')};
  if(selected!=='Solicitar Constancias y Certificados')return <><h1>Trámites</h1><div className="tramite-external"><div className="external-icon">↗</div><h3>Acceso al servicio</h3><p>Este acceso abre el servicio correspondiente en el portal externo de la Universidad.</p><a className="b external-button" href={TRAMITES.find(x=>x.nombre===selected)?.url||'#'} target="_blank" rel="noopener noreferrer">Abrir {selected} ↗</a><p className="mut external-note">Se abrirá en una pestaña nueva.</p></div></>;
  return <section className="solicitudes-view">
-  <div className="solicitudes-titlebar"><h1>Listado de solicitudes</h1><button type="button" className="b nueva-solicitud" onClick={()=>setMostrarFormulario(v=>!v)}>{mostrarFormulario?'Cancelar':'Nueva solicitud'}</button></div>
-  <label className="historicas-toggle"><input type="checkbox" checked={historicas} onChange={e=>setHistoricas(e.target.checked)}/> Solicitudes históricas</label>
-  {mostrarFormulario&&<form className="solicitud-form solicitud-form-compact" onSubmit={solicitar}>
+  <div className="solicitudes-titlebar"><h1>{mostrarFormulario?'Nueva solicitud':'Listado de solicitudes'}</h1><button type="button" className="b nueva-solicitud" onClick={()=>setMostrarFormulario(v=>!v)}>{mostrarFormulario?'Volver al listado':'Nueva solicitud'}</button></div>
+  {mostrarFormulario?<form className="solicitud-form solicitud-form-compact solicitud-form-page" onSubmit={solicitar}>
    <h3>Nueva solicitud de constancia</h3>
    <div className="solicitud-fields">
     <label>Constancia<select value={tipo} onChange={e=>setTipo(e.target.value)}><option>Constancia de Alumno Regular</option><option>Constancia de Actividades Aprobadas</option></select></label>
@@ -139,11 +138,13 @@ function Tramites({db,upd,toast,user,selected}){
     <label>Copias<input type="number" min="1" max="10" value={copias} onChange={e=>setCopias(e.target.value)}/></label>
    </div>
    <label>Observaciones <span className="mut">(opcional)</span><textarea rows="2" value={observaciones} onChange={e=>setObservaciones(e.target.value)} placeholder="Aclaraciones adicionales..."/></label>
-   <button className="b" type="submit">Enviar solicitud</button>
-  </form>}
+   <div className="solicitud-form-actions"><button className="b g" type="button" onClick={()=>setMostrarFormulario(false)}>Cancelar</button><button className="b" type="submit">Enviar solicitud</button></div>
+  </form>:<>
+  <label className="historicas-toggle"><input type="checkbox" checked={historicas} onChange={e=>setHistoricas(e.target.checked)}/> Solicitudes históricas</label>
   <div className="solicitudes-table-wrap"><table className="solicitudes-table"><thead><tr><th>Constancia</th><th>Fecha solicitud</th><th>Presentar a</th><th>Solicitado en</th><th>Copias</th><th>Estado</th><th>Fecha vencimiento</th><th aria-label="Acciones"></th></tr></thead>
   <tbody>{filas.length?filas.map(r=><tr key={r.id}><td>{r.constancia}</td><td>{formatoFecha(r.fechaSolicitud)}</td><td>{r.presentarA}</td><td>{r.solicitadoEn}</td><td>{r.copias}</td><td><span className={'solicitud-estado '+(r.estadoVista==='Online'?'online':r.estadoVista==='Rechazada'?'rechazada':'proceso')}>{r.estadoVista}</span></td><td>{formatoFecha(r.vencimiento)}</td><td className="solicitud-action">{r.estadoVista==='Online'?<button type="button" className="icon-download" title="Descargar constancia PDF" aria-label="Descargar constancia PDF" onClick={()=>descargarPDF(r,user)}>↓</button>:<span className="mut" title="Comprobante disponible al emitirse">—</span>}</td></tr>):<tr><td colSpan="8" className="solicitudes-empty">{historicas?'No hay solicitudes registradas.':'No hay solicitudes recientes. Activá “Solicitudes históricas” para consultar el historial completo.'}</td></tr>}</tbody></table></div>
   <p className="solicitudes-footnote">Se muestran {filas.length} solicitud{filas.length===1?'':'es'} {historicas?'del historial completo':'de los últimos 90 días'}.</p>
+  </>}
  </section>;
 }
 function fechaMasDias(fecha,dias){const d=new Date((fecha||new Date().toISOString().slice(0,10))+'T00:00:00');d.setDate(d.getDate()+dias);return d.toISOString().slice(0,10)}
