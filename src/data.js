@@ -36,5 +36,5 @@ const SEED={
   {id:1,inscripcion_id:1,tipo:'parcial',nota:8},{id:2,inscripcion_id:1,tipo:'final',nota:9},
   {id:3,inscripcion_id:2,tipo:'parcial',nota:7},{id:4,inscripcion_id:4,tipo:'parcial',nota:6},
   {id:5,inscripcion_id:3,tipo:'parcial',nota:5}]};
-export function load(){try{const s=localStorage.getItem('siga-db');if(s){const d=JSON.parse(s);if(!Array.isArray(d.tramites))d.tramites=structuredClone(SEED.tramites);d.usuarios=d.usuarios.map(u=>({...SEED.usuarios.find(s=>s.id===u.id),...u}));return d}}catch{}return structuredClone(SEED)}
+export function load(){try{const s=localStorage.getItem('siga-db');if(s){const d=JSON.parse(s);if(!Array.isArray(d.tramites))d.tramites=structuredClone(SEED.tramites);d.usuarios=[...d.usuarios.map(u=>({...SEED.usuarios.find(s=>s.id===u.id),...u})),...SEED.usuarios.filter(s=>!d.usuarios.some(u=>u.id===s.id))];return d}}catch{}return structuredClone(SEED)}
 export function save(d){try{localStorage.setItem('siga-db',JSON.stringify(d))}catch{}}
