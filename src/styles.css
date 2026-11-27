@@ -67,3 +67,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .solicitud-form-compact select,.solicitud-form-compact input,.solicitud-form-compact textarea{font-size:13px;padding:7px 9px}
 .solicitud-form-compact textarea{min-height:54px}
 @media(max-width:650px){.solicitudes-titlebar h1{font-size:20px}.solicitud-fields{grid-template-columns:1fr}.solicitudes-table{min-width:900px}}
+
+
+/* Formulario de solicitud de constancias: disposición horizontal institucional */
+.constancia-page{margin-top:24px}
+.constancia-page>h1{font-size:23px;color:#0072ce;margin:0 0 18px;padding:0 0 9px;border-bottom:1px solid #dfe5eb}
+.constancia-form{width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;border-radius:0}
+.constancia-row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 15px}
+.constancia-row>label{font-size:13px;font-weight:700;text-align:right;color:#34465a;margin:0}
+.constancia-row select,.constancia-row input,.constancia-row textarea{width:100%;min-width:0;margin:0;padding:7px 9px;border:1px solid #cbd5df;border-radius:3px;background:#fff;color:#34465a;font:13px Arial,Helvetica,sans-serif}
+.constancia-row-first{grid-template-columns:170px minmax(220px,1fr) 82px 78px}
+.constancia-row-first>label:nth-of-type(2){text-align:right}
+.constancia-input-icon{position:relative;width:100%}
+.constancia-input-icon input{padding-right:34px}
+.constancia-input-icon span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:20px;line-height:1;color:#8a98a7;pointer-events:none}
+.constancia-row-textarea{align-items:start}
+.constancia-row-textarea>label{padding-top:7px}
+.constancia-row textarea{min-height:125px;resize:vertical}
+.constancia-actions{display:flex;justify-content:flex-end;gap:12px;margin:2px 0 0 182px}
+.constancia-actions .b{min-width:82px;padding:7px 15px;font-size:13px;border-radius:3px}
+@media(max-width:680px){.constancia-row,.constancia-row-first{grid-template-columns:1fr;gap:5px;margin-bottom:12px}.constancia-row>label,.constancia-row-first>label:nth-of-type(2){text-align:left}.constancia-actions{margin-left:0}.constancia-row-textarea>label{padding-top:0}}
