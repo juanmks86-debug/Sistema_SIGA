@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react';
+import {useState,useEffect,useRef} from 'react';
 import {load,save,PER,TABS,PERIODOS,REQUISITOS} from './data.js';
 
 const usr=(d,id)=>d.usuarios.find(u=>u.id===id);
@@ -74,10 +74,20 @@ function Access({db,upd,entrar}){
 function Shell(p){
  const {user}=p,tabs=TABS[user.rol];
  const [tab,setTab]=useState(user.rol==='alumno'?'Inicio':tabs[0]);
+ const [menuOpen,setMenuOpen]=useState(false),[mobileOpen,setMobileOpen]=useState(false);
+ const [selectedTramite,setSelectedTramite]=useState('Solicitar Constancias y Certificados');
+ const menuRef=useRef(null);
+ useEffect(()=>{if(!menuOpen)return;const outside=e=>{if(menuRef.current&&!menuRef.current.contains(e.target))setMenuOpen(false)};const key=e=>{if(e.key==='Escape')setMenuOpen(false)};document.addEventListener('mousedown',outside);document.addEventListener('keydown',key);return()=>{document.removeEventListener('mousedown',outside);document.removeEventListener('keydown',key)}},[menuOpen]);
+ const elegir=item=>{setSelectedTramite(item);setTab('Trámites');setMenuOpen(false);setMobileOpen(false)};
  const V={Inicio:Home,'Inscripción a Materias':Inscripcion,'Trámites':Tramites,Reportes:Reportes,'Mis datos personales':Datos,'Mis materias':Docente,Materias:AdminMaterias,Usuarios:AdminUsuarios}[tab]||Pronto;
  return <><Header user={user} salir={p.salir} home={()=>user.rol==='alumno'&&setTab('Inicio')}/>
- <nav className="bar">{tabs.map(t=><button key={t} className={t===tab?'on':''} onClick={()=>setTab(t)}>{t}</button>)}<span className="perfil">Perfil: {user.rol[0].toUpperCase()+user.rol.slice(1)}</span></nav>
- <main><V {...p} tab={tab}/></main></>;
+ <nav className={`bar ${mobileOpen?'mobile-open':''}`} aria-label="Navegación principal">
+ <button className="nav-toggle" type="button" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(v=>!v)}>☰ Menú</button>
+ <div className="nav-links">{tabs.map(t=>t==='Trámites'?<div className="nav-dropdown" key={t} ref={menuRef} onMouseEnter={()=>setMenuOpen(true)} onMouseLeave={()=>setMenuOpen(false)}>
+ <button type="button" className={`nav-trigger ${tab===t?'on':''}`} aria-haspopup="true" aria-expanded={menuOpen} onClick={()=>{setTab(t);setMenuOpen(v=>!v)}}>Trámites <span aria-hidden="true">▾</span></button>
+ {menuOpen&&<div className="nav-menu" role="menu">{TRAMITES.map(x=><button type="button" role="menuitem" key={x.nombre} className={selectedTramite===x.nombre&&tab==='Trámites'?'selected':''} onClick={()=>elegir(x.nombre)}>{x.nombre}</button>)}</div>}</div>:<button key={t} className={t===tab?'on':''} onClick={()=>{setTab(t);setMenuOpen(false);setMobileOpen(false)}}>{t}</button>)}</div>
+ <span className="perfil">Perfil: {user.rol[0].toUpperCase()+user.rol.slice(1)}</span></nav>
+ <main>{tab==='Trámites'?<Tramites {...p} selected={selectedTramite}/>:<V {...p} tab={tab}/>}</main></>;
 }
 
 const Pronto=({tab})=><><h1>{tab}</h1><div className="warn c">Esta sección todavía no está disponible.</div></>;
@@ -93,15 +103,11 @@ const TRAMITES=[
  {nombre:'Descargar Analítico y Diploma Digital',url:'https://alumnos.unju.edu.ar/unju/diploma_digital',descripcion:'Accedé a la descarga de documentación académica.'}
 ];
 
-function Tramites(){
- return <><h1>Trámites</h1><p className="mut">Accesos a servicios y gestiones académicas.</p>
-  <div className="box"><div className="tramites-grid">{TRAMITES.map((item,i)=><a className="tramite-link" key={item.url} href={item.url} target="_blank" rel="noopener noreferrer">
-   <span className="tramite-num">{String(i+1).padStart(2,'0')}</span>
-   <span className="tramite-info"><b>{item.nombre}</b><small>{item.descripcion}</small></span>
-   <span className="tramite-arrow" aria-hidden="true">↗</span>
-  </a>)}</div></div>
- </>;
-}
+const CONSTANCIAS=['Alumno Regular','Materias Aprobadas','Examen'];
+const DESCRIPCIONES={'Orientación':'Accedé a orientación y acompañamiento académico.','Solicitar Constancias y Certificados':'Solicitá constancias y certificados académicos.','Preinscripción a Propuestas':'Consultá las opciones de preinscripción disponibles.','Solicitar Certificación':'Iniciá una solicitud de certificación.','Reasignar Optativa':'Solicitá la reasignación de una materia optativa.','Portal de pagos':'Ingresá al portal de pagos.','Convocatorias':'Consultá convocatorias y becas disponibles.','Descargar Analítico y Diploma Digital':'Accedé a la documentación académica digital.'};
+function pdfSafe(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,' ').replace(/([\\()])/g,'\\$1')}
+function descargarPDF(r,user){const lines=['SISTEMA SIGA - COMPROBANTE DE TRAMITE','Instituto de Educacion Superior N 6','',`Alumno: ${full(user)}`,`Legajo: ${user.legajo||'No informado'}`,`Tramite: ${r.tramite}`,`Tipo: ${r.tipo}`,`Fecha: ${r.fecha}`,`Estado: ${r.estado}`,'','Documento de demostracion - sin validez administrativa.'];const stream='BT /F1 12 Tf 50 790 Td '+lines.map((s,i)=>`${i?'0 -22 Td ':''}(${pdfSafe(s)}) Tj`).join(' ')+' ET';const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`];let pdf='%PDF-1.4\n',offsets=[0];objs.forEach((o,i)=>{offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${o}\nendobj\n`});const x=pdf.length;pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;offsets.slice(1).forEach(n=>pdf+=String(n).padStart(10,'0')+' 00000 n \n');pdf+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=`comprobante-siga-${r.id}.pdf`;a.click();URL.revokeObjectURL(url)}
+function Tramites({db,upd,toast,user,selected}){const [tipo,setTipo]=useState(CONSTANCIAS[0]),[observaciones,setObservaciones]=useState('');const historial=(db.tramites||[]).filter(x=>x.alumno_id===user.id).sort((a,b)=>b.fecha.localeCompare(a.fecha));const solicitar=e=>{e.preventDefault();const r={id:nextId(db.tramites||[]),alumno_id:user.id,tramite:'Solicitar Constancias y Certificados',tipo,observaciones:observaciones.trim(),fecha:new Date().toISOString().slice(0,10),estado:'Pendiente'};upd(d=>{d.tramites=d.tramites||[];d.tramites.push(r)});setObservaciones('');toast('Solicitud registrada correctamente')};return <><h1>Trámites</h1><p className="mut">Gestiones y solicitudes académicas del alumno.</p><div className="tramite-layout"><aside className="tramite-sidebar"><h3>Gestiones disponibles</h3>{TRAMITES.map(x=><div key={x.nombre} className={selected===x.nombre?'active':''}>{x.nombre}</div>)}</aside><section className="tramite-panel"><div className="tramite-heading"><span className="tramite-kicker">GESTIÓN ACADÉMICA</span><h2>{selected}</h2><p>{DESCRIPCIONES[selected]}</p></div>{selected==='Solicitar Constancias y Certificados'?<><form className="solicitud-form" onSubmit={solicitar}><h3>Nueva solicitud</h3><label>Tipo de constancia<select value={tipo} onChange={e=>setTipo(e.target.value)}>{CONSTANCIAS.map(x=><option key={x}>{x}</option>)}</select></label><label>Observaciones <span className="mut">(opcional)</span><textarea rows="3" value={observaciones} onChange={e=>setObservaciones(e.target.value)} placeholder="Escribí alguna aclaración para el departamento de alumnos..."/></label><button className="b" type="submit">Solicitar</button></form><div className="historial-head"><div><h3>Historial de trámites</h3><p className="mut">Consultá el estado de tus solicitudes.</p></div><span className="history-count">{historial.length} registros</span></div><div className="box historial-table">{historial.length?<table><thead><tr><th>Fecha</th><th>Tipo de trámite</th><th>Estado</th><th>Documento</th></tr></thead><tbody>{historial.map(r=><tr key={r.id}><td>{r.fecha.split('-').reverse().join('/')}</td><td><b>{r.tramite}</b><small className="table-sub">{r.tipo}</small></td><td><span className={`estado estado-${r.estado.toLowerCase()}`}>{r.estado}</span></td><td>{r.estado==='Aprobado'?<button type="button" className="b download-btn" onClick={()=>descargarPDF(r,user)}>↓ Descargar PDF</button>:<span className="mut">No disponible</span>}</td></tr>)}</tbody></table>:<p className="mut empty-history">Todavía no realizaste solicitudes.</p>}</div></>:<div className="tramite-external"><div className="external-icon">↗</div><h3>Acceso al servicio</h3><p>Este acceso abre el servicio correspondiente en el portal externo de la Universidad.</p><a className="b external-button" href={TRAMITES.find(x=>x.nombre===selected)?.url||'#'} target="_blank" rel="noopener noreferrer">Abrir {selected} ↗</a><p className="mut external-note">Se abrirá en una pestaña nueva.</p></div>}</section></div></>}
 const DIAS=['lu','ma','mi','ju','vi','sá'];
 const Grid=()=><table className="grid"><thead><tr><th/>{DIAS.map(d=><th key={d}>{d}</th>)}</tr></thead><tbody>{['0 - 8 hs','8 - 16 hs','16 - 24 hs'].map(h=><tr key={h}><th>{h}</th>{DIAS.map(d=><td key={d}/>)}</tr>)}</tbody></table>;
 
