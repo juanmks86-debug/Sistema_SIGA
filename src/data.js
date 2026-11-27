@@ -1,0 +1,31 @@
+export const PER='2026-2C';
+export const TABS={
+ alumno:['Inscripción a Materias','Inscripción a Exámenes','Reportes','Encuestas','Trámites','Mis datos personales','Cursos'],
+ docente:['Mis materias','Mis datos personales'],
+ admin:['Materias','Usuarios']};
+export const PERIODOS=[{n:'1º cuatrimestre',ini:'09/03/2026',fin:'03/07/2026'},{n:'2º cuatrimestre',ini:'03/08/2026',fin:'27/11/2026'}];
+export const REQUISITOS=[{n:'Carnet sanitario',f:'16/12/2025',e:'No presentado'}];
+const SEED={
+ usuarios:[
+  {id:1,email:'admin@siga.edu',pass:'admin123',rol:'admin',nombre:'Marta',apellido:'Quispe',legajo:''},
+  {id:2,email:'docente@siga.edu',pass:'docente123',rol:'docente',nombre:'Luis',apellido:'Cardozo',legajo:'D-101'},
+  {id:3,email:'docente2@siga.edu',pass:'docente123',rol:'docente',nombre:'Ana',apellido:'Mamaní',legajo:'D-102'},
+  {id:4,email:'alumno@siga.edu',pass:'alumno123',rol:'alumno',nombre:'Sofía',apellido:'Rojas',legajo:'A-2024-017'},
+  {id:5,email:'alumno2@siga.edu',pass:'alumno123',rol:'alumno',nombre:'Tomás',apellido:'Vilte',legajo:'A-2024-032'}],
+ materias:[
+  {id:1,codigo:'BD1',nombre:'Base de Datos I',anio:2,docente_id:2},
+  {id:2,codigo:'RED1',nombre:'Redes I',anio:2,docente_id:3},
+  {id:3,codigo:'POO',nombre:'Programación Orientada a Objetos',anio:2,docente_id:2},
+  {id:4,codigo:'SO1',nombre:'Sistemas Operativos',anio:1,docente_id:3},
+  {id:5,codigo:'ING',nombre:'Inglés Técnico',anio:1,docente_id:3}],
+ inscripciones:[
+  {id:1,alumno_id:4,materia_id:1,periodo:'2026-1C',estado:'aprobada'},
+  {id:2,alumno_id:4,materia_id:2,periodo:PER,estado:'cursando'},
+  {id:3,alumno_id:5,materia_id:1,periodo:PER,estado:'cursando'},
+  {id:4,alumno_id:4,materia_id:3,periodo:PER,estado:'regular'}],
+ notas:[
+  {id:1,inscripcion_id:1,tipo:'parcial',nota:8},{id:2,inscripcion_id:1,tipo:'final',nota:9},
+  {id:3,inscripcion_id:2,tipo:'parcial',nota:7},{id:4,inscripcion_id:4,tipo:'parcial',nota:6},
+  {id:5,inscripcion_id:3,tipo:'parcial',nota:5}]};
+export function load(){try{const s=localStorage.getItem('siga-db');if(s)return JSON.parse(s)}catch{}return structuredClone(SEED)}
+export function save(d){try{localStorage.setItem('siga-db',JSON.stringify(d))}catch{}}
