@@ -19,9 +19,12 @@ const SEED={
   {id:4,codigo:'SO1',nombre:'Sistemas Operativos',anio:1,docente_id:3},
   {id:5,codigo:'ING',nombre:'Inglés Técnico',anio:1,docente_id:3}],
  tramites:[
-  {id:1,alumno_id:4,tramite:'Solicitar Constancias y Certificados',tipo:'Alumno Regular',fecha:'2026-11-20',estado:'Aprobado',observaciones:'Para presentar en becas.'},
-  {id:2,alumno_id:4,tramite:'Solicitar Constancias y Certificados',tipo:'Materias Aprobadas',fecha:'2026-11-25',estado:'Pendiente',observaciones:''},
-  {id:3,alumno_id:5,tramite:'Solicitar Constancias y Certificados',tipo:'Examen',fecha:'2026-11-18',estado:'Rechazado',observaciones:'Verificar datos del examen.'}],
+  {id:1,alumno_id:4,tramite:'Solicitar Constancias y Certificados',tipo:'Alumno Regular',constancia:'Constancia de Alumno Regular',fecha:'2026-11-20',fechaSolicitud:'2026-11-20',presentarA:'BEGUP',solicitadoEn:'Autogestión',copias:1,estado:'Aprobado',estadoVista:'Online',vencimiento:'2027-02-18',observaciones:'Para presentar en becas.'},
+  {id:2,alumno_id:4,tramite:'Solicitar Constancias y Certificados',tipo:'Materias Aprobadas',constancia:'Constancia de Actividades Aprobadas',fecha:'2026-11-25',fechaSolicitud:'2026-11-25',presentarA:'Quien corresponda',solicitadoEn:'Autogestión',copias:1,estado:'Aprobado',estadoVista:'Online',vencimiento:'2027-02-23',observaciones:''},
+  {id:3,alumno_id:4,tramite:'Solicitar Constancias y Certificados',tipo:'Alumno Regular',constancia:'Constancia de Alumno Regular',fecha:'2026-11-26',fechaSolicitud:'2026-11-26',presentarA:'Quien corresponda',solicitadoEn:'Autogestión',copias:2,estado:'Pendiente',estadoVista:'En proceso',vencimiento:'2027-02-24',observaciones:''},
+  {id:4,alumno_id:4,tramite:'Solicitar Constancias y Certificados',tipo:'Materias Aprobadas',constancia:'Constancia de Actividades Aprobadas',fecha:'2026-11-27',fechaSolicitud:'2026-11-27',presentarA:'BEGUP',solicitadoEn:'Autogestión',copias:1,estado:'Aprobado',estadoVista:'Online',vencimiento:'2027-02-25',observaciones:'Presentación para beca.'},
+  {id:5,alumno_id:5,tramite:'Solicitar Constancias y Certificados',tipo:'Alumno Regular',constancia:'Constancia de Alumno Regular',fecha:'2026-11-18',fechaSolicitud:'2026-11-18',presentarA:'Quien corresponda',solicitadoEn:'Autogestión',copias:1,estado:'Aprobado',estadoVista:'Online',vencimiento:'2027-02-16',observaciones:''},
+  {id:6,alumno_id:5,tramite:'Solicitar Constancias y Certificados',tipo:'Materias Aprobadas',constancia:'Constancia de Actividades Aprobadas',fecha:'2026-11-19',fechaSolicitud:'2026-11-19',presentarA:'Quien corresponda',solicitadoEn:'Autogestión',copias:1,estado:'Pendiente',estadoVista:'En proceso',vencimiento:'2027-02-17',observaciones:''}],
  inscripciones:[
   {id:1,alumno_id:4,materia_id:1,periodo:'2026-1C',estado:'aprobada'},
   {id:2,alumno_id:4,materia_id:2,periodo:PER,estado:'cursando'},
