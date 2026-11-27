@@ -33,7 +33,7 @@ const PROPUESTAS=[
 ];
 
 function Header({user,salir,home}){
- return <header className="top"><div className="logo" onClick={home}><span className="mark">S</span><div><b>SIGA</b><small>Módulo de gestión académica</small></div></div>
+ return <header className="top"><div className="logo" onClick={home}><span className="mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 10.5C11.8 8.2 16.3 8.8 20 11.8C23.7 8.8 28.2 8.2 33 10.5V29C28.1 26.8 23.7 27.4 20 30.5C16.3 27.4 11.9 26.8 7 29V10.5Z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/><path d="M20 12V30" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><path d="M12 16.5H16M24 16.5H28M12 21H16M24 21H28" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><path d="M29.5 5.5L31 8.5L34 10L31 11.5L29.5 14.5L28 11.5L25 10L28 8.5L29.5 5.5Z" fill="#58C4B5"/></svg></span><div><b>SIGA</b><small>Módulo de gestión académica</small></div></div>
  {user&&<div className="who"><span>{full(user).toUpperCase()}</span>
  {user.rol==='alumno'&&<span className="carrera-usuario">Carrera: {user.carrera||'Sin carrera asignada'}</span>}
  <button className="b g" onClick={salir}>Salir</button></div>}</header>;
