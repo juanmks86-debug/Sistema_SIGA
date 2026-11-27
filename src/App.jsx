@@ -129,6 +129,8 @@ function descargarPDF(r,user){
  cmds.push('0.08 0.13 0.20 rg');
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const v=(x*17+y*31+seed.charCodeAt((x+y)%seed.length)*7+x*y*3)%11;const on=finder(x,y,0,0)||finder(x,y,size-7,0)||finder(x,y,0,size-7)||v<5;if(on)cmds.push((ox+x*cell).toFixed(2)+' '+(oy+(size-1-y)*cell).toFixed(2)+' '+cell+' '+cell+' re f')}
  txt(437,65,7,'VALIDACION DEMO',true,'0.38 0.44 0.52');
+ // Escala el certificado completo al 78% y lo centra en la hoja A4.
+ cmds.unshift('q 0.78 0 0 0.78 65 92 cm');cmds.push('Q');
  const content=cmds.join(nl)+nl,stream=enc.encode(content);
  const objects=[enc.encode('<< /Type /Catalog /Pages 2 0 R >>'),enc.encode('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),enc.encode('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /ProcSet [/PDF /Text] /Font << /F1 4 0 R /F2 6 0 R >> >> /Contents 5 0 R >>'),enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),joinBytes([enc.encode('<< /Length '+stream.length+' >>'+crlf+'stream'+crlf),stream,enc.encode(crlf+'endstream')]),enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>')];
  const header=enc.encode('%PDF-1.4'+crlf+'%SIGA'+crlf),chunks=[header],offsets=[0];let position=header.length;
