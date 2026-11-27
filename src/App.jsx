@@ -42,24 +42,24 @@ function Header({user,salir,home}){
 
 function Access({db,upd,entrar}){
  const [reg,setReg]=useState(false);
- const [f,setF]=useState({email:'',pass:'',pass2:'',nombre:'',apellido:''});
+ const [f,setF]=useState({email:'',pass:'',pass2:'',nombre:'',apellido:'',dni:'',carrera:PROPUESTAS[0],anioIngreso:'2026'});
  const [err,setErr]=useState('');
  const set=k=>e=>setF({...f,[k]:e.target.value});
  const em=f.email.trim().toLowerCase();
  const ingresar=e=>{e.preventDefault();const u=db.usuarios.find(x=>x.email===em&&x.pass===f.pass);u?entrar(u.id):setErr('Usuario o contraseña incorrectos.')};
  const registrar=e=>{e.preventDefault();
-  if(!f.nombre.trim()||!f.apellido.trim()||!em)return setErr('Completá nombre, apellido y email.');
+  if(!f.nombre.trim()||!f.apellido.trim()||!em||!f.dni.trim())return setErr('Completá nombre, apellido, DNI y email.');
   if(f.pass.length<6)return setErr('La contraseña debe tener al menos 6 caracteres.');
   if(f.pass!==f.pass2)return setErr('Las contraseñas no coinciden.');
   if(db.usuarios.some(u=>u.email===em))return setErr('Ese email ya está registrado.');
   const id=nextId(db.usuarios);
-  upd(d=>d.usuarios.push({id,email:em,pass:f.pass,rol:'alumno',nombre:f.nombre.trim(),apellido:f.apellido.trim(),legajo:`A-${new Date().getFullYear()}-${String(id).padStart(3,'0')}`}));
+  upd(d=>d.usuarios.push({id,email:em,pass:f.pass,rol:'alumno',nombre:f.nombre.trim(),apellido:f.apellido.trim(),dni:f.dni.trim(),carrera:f.carrera,anioIngreso:Number(f.anioIngreso)||new Date().getFullYear(),situacion:'regular',legajo:`A-${new Date().getFullYear()}-${String(id).padStart(3,'0')}`}));
   entrar(id)};
  const cambiar=()=>{setReg(!reg);setErr('')};
  return <><Header/><nav className="bar"><button className="on">Acceso</button></nav>
  <div className="lg"><form onSubmit={reg?registrar:ingresar}>
   <h2>{reg?'Registrate':'Ingresá tus datos'}</h2>
-  {reg&&<><label>Nombre<input value={f.nombre} onChange={set('nombre')}/></label><label>Apellido<input value={f.apellido} onChange={set('apellido')}/></label></>}
+  {reg&&<><label>Nombre<input value={f.nombre} onChange={set('nombre')} required/></label><label>Apellido<input value={f.apellido} onChange={set('apellido')} required/></label><label>DNI<input inputMode="numeric" value={f.dni} onChange={set('dni')} required/></label><label>Carrera<select value={f.carrera} onChange={set('carrera')}>{PROPUESTAS.map(x=><option key={x}>{x}</option>)}</select></label><label>Año de ingreso<input type="number" min="2000" max="2100" value={f.anioIngreso} onChange={set('anioIngreso')}/></label></>}
   <label>{reg?'Email':'Usuario (email)'}<input type="email" value={f.email} onChange={set('email')} autoComplete="username"/></label>
   <label>Contraseña<input type="password" value={f.pass} onChange={set('pass')} autoComplete={reg?'new-password':'current-password'}/></label>
   {reg&&<label>Repetir contraseña<input type="password" value={f.pass2} onChange={set('pass2')} autoComplete="new-password"/></label>}
@@ -106,7 +106,7 @@ const TRAMITES=[
 const CONSTANCIAS=['Alumno Regular','Materias Aprobadas','Examen'];
 const DESCRIPCIONES={'Orientación':'Accedé a orientación y acompañamiento académico.','Solicitar Constancias y Certificados':'Solicitá constancias y certificados académicos.','Preinscripción a Propuestas':'Consultá las opciones de preinscripción disponibles.','Solicitar Certificación':'Iniciá una solicitud de certificación.','Reasignar Optativa':'Solicitá la reasignación de una materia optativa.','Portal de pagos':'Ingresá al portal de pagos.','Convocatorias':'Consultá convocatorias y becas disponibles.','Descargar Analítico y Diploma Digital':'Accedé a la documentación académica digital.'};
 function pdfSafe(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,' ').replace(/([\\()])/g,'\\$1')}
-function descargarPDF(r,user){const lines=['SISTEMA SIGA - COMPROBANTE DE TRAMITE','Instituto de Educacion Superior N 6','',`Alumno: ${full(user)}`,`Legajo: ${user.legajo||'No informado'}`,`Constancia: ${r.constancia||r.tipo||'Constancia'}`,`Fecha de solicitud: ${r.fechaSolicitud||r.fecha}`,`Presentar a: ${r.presentarA||'Quien corresponda'}`,`Estado: ${r.estadoVista||r.estado}`,'','Documento de demostracion - sin validez administrativa.'];const stream='BT /F1 12 Tf 50 790 Td '+lines.map((s,i)=>`${i?'0 -22 Td ':''}(${pdfSafe(s)}) Tj`).join(' ')+' ET';const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`];let pdf='%PDF-1.4\n',offsets=[0];objs.forEach((o,i)=>{offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${o}\nendobj\n`});const x=pdf.length;pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;offsets.slice(1).forEach(n=>pdf+=String(n).padStart(10,'0')+' 00000 n \n');pdf+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=`constancia-siga-${r.id}.pdf`;a.click();URL.revokeObjectURL(url)}
+function descargarPDF(r,user){const lines=['INSTITUTO DE EDUCACION SUPERIOR N 6','CERTIFICADO DE ALUMNO REGULAR','',`El Instituto de Educacion Superior N 6 CERTIFICA:`,`Que ${full(user)} - DNI ${user.dni||'No informado'}, Legajo Nro: ${user.legajo||'No informado'},`, `es alumno/a ${user.situacion||'regular'} de la carrera ${user.carrera||PROPUESTAS[0]}.`, `Ano de ingreso: ${user.anioIngreso||'No informado'}.`,'- No registra sanciones disciplinarias.','',`A su pedido y para ser presentado ante ${r.presentarA||'Quien corresponda'},`, `se expide en Ciudad Perico, Jujuy, a ${formatoFecha(r.fechaSolicitud||r.fecha)}.`,`Observaciones: ${r.observaciones||'Sin observaciones'}.`,`Validez hasta: ${formatoFecha(r.vencimiento)}.`, '',`Codigo de validacion: SIGA-${String(r.id).padStart(6,'0')}`, 'Documento de demostracion - sin validez administrativa.'];const stream='BT /F1 12 Tf 50 790 Td '+lines.map((s,i)=>`${i?'0 -22 Td ':''}(${pdfSafe(s)}) Tj`).join(' ')+' ET';const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`];let pdf='%PDF-1.4\n',offsets=[0];objs.forEach((o,i)=>{offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${o}\nendobj\n`});const x=pdf.length;pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;offsets.slice(1).forEach(n=>pdf+=String(n).padStart(10,'0')+' 00000 n \n');pdf+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=`constancia-siga-${r.id}.pdf`;a.click();URL.revokeObjectURL(url)}
 function Tramites({db,upd,toast,user,selected}){
  const [mostrarFormulario,setMostrarFormulario]=useState(false);
  const [historicas,setHistoricas]=useState(false);
@@ -199,9 +199,9 @@ function Reportes({db,user}){
 }
 
 function Datos({upd,toast,user}){
- const [n,setN]=useState(user.nombre),[a,setA]=useState(user.apellido);
- const guardar=()=>{if(!n.trim()||!a.trim())return toast('Completá nombre y apellido');upd(d=>{const u=usr(d,user.id);u.nombre=n.trim();u.apellido=a.trim()});toast('Datos actualizados')};
- return <><h1>Mis datos personales</h1><div className="box form"><label>Nombre<input value={n} onChange={e=>setN(e.target.value)}/></label><label>Apellido<input value={a} onChange={e=>setA(e.target.value)}/></label><p>Email: {user.email}{user.legajo&&<> · Legajo: {user.legajo}</>}</p><button className="b" onClick={guardar}>Guardar cambios</button></div></>;
+ const [n,setN]=useState(user.nombre),[a,setA]=useState(user.apellido),[dni,setDni]=useState(user.dni||''),[carrera,setCarrera]=useState(user.carrera||PROPUESTAS[0]),[ingreso,setIngreso]=useState(user.anioIngreso||''),[situacion,setSituacion]=useState(user.situacion||'regular');
+ const guardar=()=>{if(!n.trim()||!a.trim()||!dni.trim())return toast('Completá nombre, apellido y DNI');upd(d=>{const u=usr(d,user.id);u.nombre=n.trim();u.apellido=a.trim();u.dni=dni.trim();u.carrera=carrera;u.anioIngreso:Number(ingreso)||null;u.situacion=situacion});toast('Datos académicos actualizados en este dispositivo')};
+ return <><h1>Mis datos personales</h1><div className="box form"><label>Nombre<input value={n} onChange={e=>setN(e.target.value)}/></label><label>Apellido<input value={a} onChange={e=>setA(e.target.value)}/></label><label>DNI<input value={dni} onChange={e=>setDni(e.target.value)}/></label><label>Legajo<input value={user.legajo||''} readOnly/></label><label>Carrera<select value={carrera} onChange={e=>setCarrera(e.target.value)}>{PROPUESTAS.map(x=><option key={x}>{x}</option>)}</select></label><label>Año de ingreso<input type="number" min="2000" max="2100" value={ingreso} onChange={e=>setIngreso(e.target.value)}/></label><label>Situación académica<select value={situacion} onChange={e=>setSituacion(e.target.value)}><option value="regular">Regular</option><option value="condicional">Condicional</option><option value="libre">Libre</option></select></label><p>Email: {user.email}</p><button className="b" onClick={guardar}>Guardar cambios</button></div></>;
 }
 
 function NotaForm({id,onCargar}){
