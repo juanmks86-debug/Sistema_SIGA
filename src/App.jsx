@@ -107,65 +107,56 @@ const CONSTANCIAS=['Alumno Regular','Materias Aprobadas','Examen'];
 const DESCRIPCIONES={'Orientación':'Accedé a orientación y acompañamiento académico.','Solicitar Constancias y Certificados':'Solicitá constancias y certificados académicos.','Preinscripción a Propuestas':'Consultá las opciones de preinscripción disponibles.','Solicitar Certificación':'Iniciá una solicitud de certificación.','Reasignar Optativa':'Solicitá la reasignación de una materia optativa.','Portal de pagos':'Ingresá al portal de pagos.','Convocatorias':'Consultá convocatorias y becas disponibles.','Descargar Analítico y Diploma Digital':'Accedé a la documentación académica digital.'};
 function pdfSafe(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,' ').replace(/([\\()])/g,'\\$1')}
 function descargarPDF(r,user){
- const enc=new TextEncoder();
- const clean=v=>String(v??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\x20-\\x7E]/g,' ').replace(/([\\\\()])/g,'\\\\$1');
+ const enc=new TextEncoder(), nl=String.fromCharCode(10), crlf=String.fromCharCode(13,10);
+ const clean=value=>Array.from(String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')).map(ch=>{
+  const code=ch.charCodeAt(0);
+  if(code<32||code>126)return ' ';
+  return '()\\'.includes(ch)?'\\'+ch:ch;
+ }).join('');
  const lines=[
-  'INSTITUTO DE EDUCACION SUPERIOR N 6',
-  'CERTIFICADO DE ALUMNO REGULAR','',
+  'INSTITUTO DE EDUCACION SUPERIOR N 6','CERTIFICADO DE ALUMNO REGULAR','',
   'El Instituto de Educacion Superior N 6 CERTIFICA:',
-  `Que ${full(user)} - DNI ${user.dni||'No informado'}, Legajo Nro: ${user.legajo||'No informado'},`,
-  `es alumno/a ${user.situacion||'regular'} de la carrera ${user.carrera||PROPUESTAS[0]}.`,
-  `Ano de ingreso: ${user.anioIngreso||'No informado'}.`,
+  'Que '+full(user)+' - DNI '+(user.dni||'No informado')+', Legajo Nro: '+(user.legajo||'No informado')+',',
+  'es alumno/a '+(user.situacion||'regular')+' de la carrera '+(user.carrera||PROPUESTAS[0])+'.',
+  'Ano de ingreso: '+(user.anioIngreso||'No informado')+'.',
   '- No registra sanciones disciplinarias.','',
-  `A su pedido y para ser presentado ante ${r.presentarA||'Quien corresponda'},`,
-  `se expide en Ciudad Perico, Jujuy, a ${formatoFecha(r.fechaSolicitud||r.fecha)}.`,
-  `Observaciones: ${r.observaciones||'Sin observaciones'}.`,
-  `Validez hasta: ${formatoFecha(r.vencimiento)}.`,'',
-  `Codigo de validacion: SIGA-${String(r.id).padStart(6,'0')}`,
+  'A su pedido y para ser presentado ante '+(r.presentarA||'Quien corresponda')+',',
+  'se expide en Ciudad Perico, Jujuy, a '+formatoFecha(r.fechaSolicitud||r.fecha)+'.',
+  'Observaciones: '+(r.observaciones||'Sin observaciones')+'.',
+  'Validez hasta: '+formatoFecha(r.vencimiento)+'.','',
+  'Codigo de validacion: SIGA-'+String(r.id).padStart(6,'0'),
   'Documento de demostracion - sin validez administrativa.'
  ];
- const content='BT\\n/F1 12 Tf\\n50 790 Td\\n'+lines.map((line,i)=>`${i?'0 -22 Td\\n':''}(${clean(line)}) Tj\\n`).join('')+'ET\\n';
- const streamBytes=enc.encode(content);
+ const content=['BT','/F1 12 Tf','50 790 Td',...lines.flatMap((line,i)=>[...(i?['0 -22 Td']:[]),'('+clean(line)+') Tj']),'ET',''].join(nl);
+ const stream=enc.encode(content);
  const objects=[
   enc.encode('<< /Type /Catalog /Pages 2 0 R >>'),
   enc.encode('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),
   enc.encode('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /ProcSet [/PDF /Text] /Font << /F1 4 0 R >> >> /Contents 5 0 R >>'),
   enc.encode('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),
-  joinBytes([enc.encode(`<< /Length ${streamBytes.length} >>\\r\\nstream\\r\\n`),streamBytes,enc.encode('\\r\\nendstream')])
+  joinBytes([enc.encode('<< /Length '+stream.length+' >>'+crlf+'stream'+crlf),stream,enc.encode(crlf+'endstream')])
  ];
- const chunks=[enc.encode('%PDF-1.4\\r\\n%\xE2\xE3\xCF\xD3\\r\\n')];
- const offsets=[0];
- let total=chunks[0].length;
- objects.forEach((obj,i)=>{
-  offsets.push(total);
-  const head=enc.encode(`${i+1} 0 obj\\r\\n`);
-  const tail=enc.encode('\\r\\nendobj\\r\\n');
-  chunks.push(head,obj,tail);
-  total+=head.length+obj.length+tail.length;
+ const header=enc.encode('%PDF-1.4'+crlf+'%SIGA'+crlf);
+ const chunks=[header], offsets=[0];
+ let position=header.length;
+ objects.forEach((obj,index)=>{
+  offsets.push(position);
+  const head=enc.encode((index+1)+' 0 obj'+crlf), tail=enc.encode(crlf+'endobj'+crlf);
+  chunks.push(head,obj,tail);position+=head.length+obj.length+tail.length;
  });
- const xrefOffset=total;
- let xref=`xref\\r\\n0 ${objects.length+1}\\r\\n0000000000 65535 f \\r\\n`;
- offsets.slice(1).forEach(n=>{xref+=String(n).padStart(10,'0')+' 00000 n \\r\\n'});
- xref+=`trailer\\r\\n<< /Size ${objects.length+1} /Root 1 0 R >>\\r\\nstartxref\\r\\n${xrefOffset}\\r\\n%%EOF\\r\\n`;
+ const xrefOffset=position;
+ let xref='xref'+crlf+'0 '+(objects.length+1)+crlf+'0000000000 65535 f '+crlf;
+ offsets.slice(1).forEach(offset=>{xref+=String(offset).padStart(10,'0')+' 00000 n '+crlf});
+ xref+='trailer'+crlf+'<< /Size '+(objects.length+1)+' /Root 1 0 R >>'+crlf+'startxref'+crlf+xrefOffset+crlf+'%%EOF'+crlf;
  chunks.push(enc.encode(xref));
- const blob=new Blob(chunks,{type:'application/pdf'});
- const url=URL.createObjectURL(blob);
- const link=document.createElement('a');
- link.href=url;
- link.download=`constancia-siga-${r.id}.pdf`;
- link.style.display='none';
- document.body.appendChild(link);
- link.click();
- link.remove();
- window.setTimeout(()=>URL.revokeObjectURL(url),30000);
+ const blob=new Blob(chunks,{type:'application/pdf'}),url=URL.createObjectURL(blob);
+ const link=document.createElement('a');link.href=url;link.download='constancia-siga-'+r.id+'.pdf';link.style.display='none';
+ document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),60000);
  return true;
 }
 function joinBytes(parts){
- const length=parts.reduce((sum,part)=>sum+part.length,0);
- const result=new Uint8Array(length);
- let offset=0;
- parts.forEach(part=>{result.set(part,offset);offset+=part.length});
- return result;
+ const result=new Uint8Array(parts.reduce((sum,part)=>sum+part.length,0));let offset=0;
+ parts.forEach(part=>{result.set(part,offset);offset+=part.length});return result;
 }
 function Tramites({db,upd,toast,user,selected}){
  const [mostrarFormulario,setMostrarFormulario]=useState(false);
